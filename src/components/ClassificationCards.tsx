@@ -73,7 +73,13 @@ export function ClassificationCards({ analysis }: Props) {
       </div>
       <div className={cardClass}>
         <div className="text-sm text-gray-600 mb-1">Confidence</div>
-        <div className="text-3xl font-bold text-gray-900">{confidencePct}%</div>
+        <div className={`text-3xl font-bold ${
+          confidenceVariant === 'green' ? 'text-emerald-600' :
+          confidenceVariant === 'amber' ? 'text-amber-600' :
+          'text-rose-600'
+        }`}>
+          {confidencePct}%
+        </div>
       </div>
       <div className={cardClass}>
         <div className="text-sm text-gray-600 mb-3">Urgency</div>
