@@ -1,122 +1,106 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState } from "react";
+import { useAnalyseEnquiry } from "./hooks/useAnalyseEnquiry";
+import { useHistory } from "./hooks/useHistory";
+import { EnquiryInput } from "./components/EnquiryInput";
+import { ClassificationCards } from "./components/ClassificationCards";
+import { SuggestedResponse } from "./components/SuggestedResponse";
+import { RecommendedAction } from "./components/RecommendedAction";
+import { ErrorState } from "./components/ErrorState";
+import { PromptPanel } from "./components/PromptPanel";
+import { HistoryPanel } from "./components/HistoryPanel";
+import { type HistoryEntry } from "./types";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { state, result, error, analyse, reset, restoreResult } =
+    useAnalyseEnquiry();
+  const history = useHistory();
+  const [text, setText] = useState("");
+  const [isPromptOpen, setIsPromptOpen] = useState(false);
+
+  const handleAnalyse = async (enquiryText: string) => {
+    const data = await analyse(enquiryText);
+    if (data) {
+      history.add(enquiryText, data);
+    }
+  };
+
+  const handleRestore = (entry: HistoryEntry) => {
+    setText(entry.enquiry);
+    restoreResult(entry.result);
+  };
+
+  const handleRetry = () => {
+    reset();
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="min-h-screen bg-gray-50/50 pb-20">
+      <div className="mx-auto max-w-4xl px-4 py-12">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+              Enquiry triage
+            </h1>
+            <p className="mt-1 text-gray-600">
+              Paste a client enquiry to analyse and draft a response
+            </p>
+          </div>
+          <button
+            onClick={() => setIsPromptOpen(true)}
+            className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg shadow-sm hover:bg-gray-50"
+          >
+            <svg
+              className="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            View prompt
+          </button>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+        <EnquiryInput
+          text={text}
+          onTextChange={setText}
+          onAnalyse={handleAnalyse}
+          isLoading={state === "loading"}
+        />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <div className="mt-8">
+          {state === "error" && error && (
+            <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <ErrorState error={error} onRetry={handleRetry} />
+            </div>
+          )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          {state === "success" && result && (
+            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <ClassificationCards analysis={result} />
+              <SuggestedResponse text={result.suggested_response} />
+              <RecommendedAction text={result.recommended_action} />
+            </div>
+          )}
+        </div>
+
+        <HistoryPanel
+          entries={history.entries}
+          onRestore={handleRestore}
+          onClear={history.clear}
+        />
+      </div>
+
+      <PromptPanel
+        isOpen={isPromptOpen}
+        onClose={() => setIsPromptOpen(false)}
+      />
+    </div>
+  );
 }
 
-export default App
+export { App };
